@@ -1,0 +1,37 @@
+package campus.melody.repository;
+
+import campus.melody.model.AppSettings;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Repository;
+
+import java.sql.Timestamp;
+import java.time.Instant;
+
+@Repository
+public class SettingsRepository {
+    private final JdbcTemplate jdbc;
+
+    public SettingsRepository(JdbcTemplate jdbc) {
+        this.jdbc = jdbc;
+    }
+
+    public AppSettings get() {
+        return jdbc.queryForObject("""
+                SELECT announcement, rules, requests_open, votes_open, updated_at
+                FROM app_settings WHERE id = 1
+                """, (rs, rowNum) -> new AppSettings(
+                rs.getString("announcement"),
+                rs.getString("rules"),
+                rs.getBoolean("requests_open"),
+                rs.getBoolean("votes_open"),
+                rs.getTimestamp("updated_at").toInstant()));
+    }
+
+    public void update(String announcement, String rules, boolean requestsOpen, boolean votesOpen) {
+        jdbc.update("""
+                UPDATE app_settings
+                SET announcement = ?, rules = ?, requests_open = ?, votes_open = ?, updated_at = ?
+                WHERE id = 1
+                """, announcement, rules, requestsOpen, votesOpen, Timestamp.from(Instant.now()));
+    }
+}

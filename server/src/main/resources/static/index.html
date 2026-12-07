@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f5f5f7">
+    <meta name="description" content="Campus Melody — Share a song and a story. 星声校园点歌台，用旋律连接彼此。">
+    <title>Campus Melody · 星声校园点歌台</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/app.js" defer></script>
+</head>
+<body class="student-page">
+<header class="site-header">
+    <div class="header-inner">
+        <a class="brand" href="/" aria-label="Campus Melody home / 星声校园点歌台首页">
+            <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13M9 8l11-2M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm11-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/></svg>
+            <span><strong>Campus Melody</strong></span>
+        </a>
+        <nav class="header-actions" aria-label="Quick navigation / 快捷导航">
+            <button class="text-button" id="rules-button" type="button">Guidelines <span class="nav-zh">点歌规则</span></button>
+            <a class="text-button admin-entry" href="/admin.html">Station <span class="nav-zh">广播站后台</span></a>
+        </nav>
+    </div>
+</header>
+
+<main class="page-shell">
+    <section id="login-view" class="login-layout" aria-labelledby="login-title">
+        <div class="login-intro">
+            <p class="eyebrow">CAMPUS RADIO</p>
+            <h1 id="login-title">Your song.<br><span>Your story.</span></h1>
+            <div class="record-visual" aria-hidden="true"><span></span></div>
+        </div>
+        <div class="login-card card">
+            <p class="eyebrow">STUDENT ACCESS</p>
+            <h2>Student sign in</h2>
+            <p class="section-zh">学生登录</p>
+            <p class="muted">Enter your name exactly as it appears on the student roster.</p>
+            <p class="muted zh-copy">请输入学生名单中的真实姓名。</p>
+            <form id="login-form" class="stack-form">
+                <label for="student-name">Full name <span class="label-zh">学生姓名</span></label>
+                <input id="student-name" name="name" type="text" maxlength="80" autocomplete="name" placeholder="Your name / 学生姓名" required autofocus>
+                <p class="field-hint">Roster members only. No password required. / 无需密码，仅名单内学生可登录。</p>
+                <button class="primary-button full-width" type="submit"><span>Enter Campus Melody <span class="button-zh">进入点歌台</span></span><span aria-hidden="true">→</span></button>
+                <p id="login-error" class="form-error" role="alert"></p>
+            </form>
+            <div class="privacy-note">Your name is protected with HMAC-SHA-256 for duplicate prevention.<br><span>姓名将经 HMAC-SHA-256 哈希后用于防重复校验。</span></div>
+        </div>
+    </section>
+
+    <section id="app-view" class="app-layout hidden" aria-label="Campus Melody student app / 校园点歌台">
+        <div class="welcome-row">
+            <div>
+                <p class="eyebrow">CAMPUS RADIO · 星声校园广播</p>
+                <h1>Share a melody.</h1>
+                <p class="hero-zh">让心意，被整个校园听见。</p>
+            </div>
+            <div class="user-chip">
+                <span class="avatar" id="user-avatar">S</span>
+                <span><small>Signed in / 当前学生</small><strong id="current-user"></strong></span>
+                <button id="logout-button" class="icon-button" type="button" title="Sign out / 退出登录" aria-label="Sign out / 退出登录">↗</button>
+            </div>
+        </div>
+
+        <section class="announcement-bar" aria-label="Station announcement / 广播站公告">
+            <div><strong>Station announcement <span class="label-zh">广播站公告</span></strong><p id="announcement-text"></p></div>
+        </section>
+
+        <section class="stats-row" aria-label="Request statistics / 点歌统计">
+            <article><strong id="pending-count">0</strong><div><span>Up Next</span><small>待播歌曲</small></div></article>
+            <article><strong id="played-count">0</strong><div><span>Played</span><small>已播歌曲</small></div></article>
+            <article><strong>1</strong><div><span>Request per student</span><small>每人一首，审核后公开</small></div></article>
+        </section>
+
+        <div class="content-tabs" role="tablist" aria-label="Request features / 点歌功能">
+            <button id="tab-request" class="tab active" type="button" role="tab" aria-selected="true" data-panel="request">Request <span class="tab-zh">我要点歌</span></button>
+            <button id="tab-pending" class="tab" type="button" role="tab" aria-selected="false" data-panel="pending">Up Next <span class="tab-zh">待播清单</span><span id="tab-pending-count" class="tab-count">0</span></button>
+            <button id="tab-played" class="tab" type="button" role="tab" aria-selected="false" data-panel="played">History <span class="tab-zh">播放历史</span></button>
+        </div>
+
+        <section id="panel-request" class="tab-panel" role="tabpanel" aria-labelledby="tab-request">
+            <div class="request-grid">
+                <article class="card request-card">
+                    <div class="section-heading">
+                        <div><p class="eyebrow">YOUR MELODY</p><h2>Request a song</h2><p class="section-zh">点一首歌</p></div>
+                        <span id="request-status" class="status-pill">Open / 开放中</span>
+                    </div>
+                    <form id="song-form" class="stack-form">
+                        <div class="form-two-columns">
+                            <div><label for="song-name">Song title <span class="label-zh">歌曲名称 *</span></label><input id="song-name" maxlength="120" placeholder="What would you like to hear? / 歌曲名称" required></div>
+                            <div><label for="artist">Artist <span class="label-zh">歌手 *</span></label><input id="artist" maxlength="120" placeholder="Artist name / 歌手姓名" required></div>
+                        </div>
+                        <div>
+                            <div class="label-row"><label for="message">Message <span class="label-zh">留言 / 祝福</span></label><small><span id="message-length">0</span>/500</small></div>
+                            <textarea id="message" maxlength="500" rows="5" placeholder="Share the story behind this song… / 写下这首歌背后的故事或祝福……"></textarea>
+                        </div>
+                        <div class="submit-row">
+                            <p>One song per student. Admin approval is required before publication.<br><span>每位学生仅可点歌一次，审核通过后才会出现在待播清单。</span></p>
+                            <button id="submit-song" class="primary-button" type="submit">Submit request <span class="button-zh">提交点歌</span><span aria-hidden="true">→</span></button>
+                        </div>
+                        <p id="song-error" class="form-error" role="alert"></p>
+                    </form>
+                    <div id="submitted-state" class="submitted-state hidden">
+                        <svg class="success-seal" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+                        <p class="eyebrow">REQUEST RECEIVED</p>
+                        <h2>Your request is in review.</h2>
+                        <p class="section-zh">你的点歌已提交，正在等待审核。</p>
+                        <p>It will appear in Up Next after administrator approval. You can browse approved songs in the meantime.</p>
+                        <p class="zh-copy">管理员审核通过后，歌曲才会进入待播清单。你也可以先查看其他已通过审核的歌曲。</p>
+                        <button id="view-my-queue" class="secondary-button" type="button">View Up Next <span class="button-zh">查看待播清单</span> →</button>
+                    </div>
+                </article>
+                <aside class="request-aside">
+                    <div class="quote-card"><p>“Music says what words cannot.”</p><small>让音乐，说出难以表达的心意。</small></div>
+                    <div class="tips-card card">
+                        <h3>Before you submit <span class="section-zh">点歌小贴士</span></h3>
+                        <ul><li><span>01</span><div>Check the song and artist names.<small>确认歌曲与歌手名称准确。</small></div></li><li><span>02</span><div>Keep messages campus-friendly.<small>留言健康文明，适合公开广播。</small></div></li><li><span>03</span><div>Wait for administrator approval.<small>审核通过后才会公开显示。</small></div></li></ul>
+                    </div>
+                </aside>
+            </div>
+        </section>
+
+        <section id="panel-pending" class="tab-panel hidden" role="tabpanel" aria-labelledby="tab-pending">
+            <div class="list-heading"><div><p class="eyebrow">UP NEXT</p><h2>Approved for broadcast</h2><p class="section-zh">待播清单</p><p class="muted">Only administrator-approved songs appear here. / 这里仅显示审核通过的歌曲。</p></div><button class="secondary-button refresh-button" type="button">Refresh <span class="button-zh">刷新</span></button></div>
+            <div id="pending-list" class="song-list"></div>
+        </section>
+
+        <section id="panel-played" class="tab-panel hidden" role="tabpanel" aria-labelledby="tab-played">
+            <div class="list-heading"><div><p class="eyebrow">PLAYED MELODIES</p><h2>Broadcast history</h2><p class="section-zh">播放历史</p><p class="muted">Melodies that have filled our campus. / 这些旋律，曾在校园里响起。</p></div><button class="secondary-button refresh-button" type="button">Refresh <span class="button-zh">刷新</span></button></div>
+            <div id="played-list" class="song-list"></div>
+        </section>
+    </section>
+</main>
+
+<footer class="site-footer"><span>Campus Melody · 星声校园点歌台</span><span>Share a song. Share a story. · 用旋律连接彼此</span></footer>
+
+<dialog id="rules-dialog" class="rules-dialog">
+    <button id="close-rules" class="dialog-close" type="button" aria-label="Close / 关闭">×</button>
+    <p class="eyebrow">REQUEST GUIDELINES</p><h2>Before you request</h2><p class="section-zh">点歌规则</p>
+    <div id="rules-content" class="rules-content"></div>
+</dialog>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

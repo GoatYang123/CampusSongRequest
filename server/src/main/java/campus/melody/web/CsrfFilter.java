@@ -23,8 +23,7 @@ public class CsrfFilter extends OncePerRequestFilter {
                                     FilterChain filterChain) throws ServletException, IOException {
         String path = request.getRequestURI().substring(request.getContextPath().length());
         boolean loginRequest = path.equals("/api/auth/student/login") || path.equals("/api/auth/admin/login");
-        boolean publicGpaCalculation = path.equals("/api/gpa/calculate") && HttpMethod.POST.matches(request.getMethod());
-        if (!path.startsWith("/api/") || SAFE_METHODS.contains(request.getMethod()) || loginRequest || publicGpaCalculation) {
+        if (!path.startsWith("/api/") || SAFE_METHODS.contains(request.getMethod()) || loginRequest) {
             filterChain.doFilter(request, response);
             return;
         }

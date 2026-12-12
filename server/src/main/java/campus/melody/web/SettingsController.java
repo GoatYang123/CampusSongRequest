@@ -27,6 +27,8 @@ public class SettingsController {
     public Map<String, Object> publicSettings() {
         var current = settings.get();
         Map<String, Object> result = new LinkedHashMap<>();
+        result.put("siteName", current.siteName());
+        result.put("siteDescription", current.siteDescription());
         result.put("announcement", current.announcement());
         result.put("rules", current.rules());
         result.put("requestsOpen", current.requestsOpen());

@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#f5f5f7">
-    <meta name="description" content="Campus Melody — Share a song and a story. 星声校园点歌台，用旋律连接彼此。">
-    <title>Campus Melody · 星声校园点歌台</title>
+    <meta name="description" content="HBIC Campus Song Request — Share a song and a story. HBIC校园点歌网站，用旋律连接彼此。">
+    <title>HBIC校园点歌网站 · HBIC Campus Song Request</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="/styles.css">
     <script src="/app.js" defer></script>
@@ -15,9 +15,9 @@
 <canvas class="ambient-background" aria-hidden="true"></canvas>
 <header class="site-header">
     <div class="header-inner">
-        <a class="brand" href="/" aria-label="Campus Melody home / 星声校园点歌台首页">
+        <a class="brand" href="/" aria-label="HBIC校园点歌网站首页 / HBIC Campus Song Request home">
             <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13M9 8l11-2M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm11-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/></svg>
-            <span><strong>Campus Melody</strong></span>
+            <span><strong data-site-name>HBIC校园点歌网站</strong><small>HBIC Campus Song Request</small></span>
         </a>
         <nav class="header-actions" aria-label="Quick navigation / 快捷导航">
             <a class="text-button" href="/gpa.html">GPA <span class="nav-zh">成绩计算器</span></a>
@@ -32,6 +32,7 @@
         <div class="login-intro">
             <p class="eyebrow">CAMPUS RADIO</p>
             <h1 id="login-title">Your song.<br><span>Your story.</span></h1>
+            <p class="intro-copy" data-site-description>Share a song and a story with our campus. / 用旋律连接彼此，让心意被整个校园听见。</p>
             <div class="record-visual" aria-hidden="true"><span></span></div>
         </div>
         <div class="login-card card">
@@ -44,19 +45,19 @@
                 <label for="student-name">Full name <span class="label-zh">学生姓名</span></label>
                 <input id="student-name" name="name" type="text" maxlength="80" autocomplete="name" placeholder="Your name / 学生姓名" required autofocus>
                 <p class="field-hint">Roster members only. No password required. / 无需密码，仅名单内学生可登录。</p>
-                <button class="primary-button full-width" type="submit"><span>Enter Campus Melody <span class="button-zh">进入点歌台</span></span><span aria-hidden="true">→</span></button>
+                <button class="primary-button full-width" type="submit"><span>Enter HBIC <span class="button-zh">进入HBIC校园点歌网站</span></span><span aria-hidden="true">→</span></button>
                 <p id="login-error" class="form-error" role="alert"></p>
             </form>
             <div class="privacy-note">Your name is protected with HMAC-SHA-256 for duplicate prevention.<br><span>姓名将经 HMAC-SHA-256 哈希后用于防重复校验。</span></div>
         </div>
     </section>
 
-    <section id="app-view" class="app-layout hidden" aria-label="Campus Melody student app / 校园点歌台">
+    <section id="app-view" class="app-layout hidden" aria-label="HBIC校园点歌网站学生端 / HBIC student app">
         <div class="welcome-row">
             <div>
-                <p class="eyebrow">CAMPUS RADIO · 星声校园广播</p>
+                <p class="eyebrow">HBIC CAMPUS RADIO · HBIC校园广播</p>
                 <h1>Share a melody.</h1>
-                <p class="hero-zh">让心意，被整个校园听见。</p>
+                <p class="hero-zh" data-site-description>让心意，被整个校园听见。</p>
             </div>
             <div class="user-chip">
                 <span class="avatar" id="user-avatar">S</span>
@@ -135,7 +136,10 @@
     </section>
 </main>
 
-<footer class="site-footer"><span>Campus Melody · 星声校园点歌台</span><span>Share a song. Share a story. · 用旋律连接彼此</span></footer>
+<footer class="site-footer">
+    <div class="footer-main"><span data-site-name>HBIC校园点歌网站</span><span>Share a song. Share a story. · 用旋律连接彼此</span></div>
+    <div class="footer-meta"><a class="footer-contact" href="mailto:feifayang@qq.com">Contact us <span class="label-zh">联系我们</span> · feifayang@qq.com</a><span class="icp-placeholder">ICP备案号：待填写</span></div>
+</footer>
 
 <dialog id="rules-dialog" class="rules-dialog">
     <button id="close-rules" class="dialog-close" type="button" aria-label="Close / 关闭">×</button>

@@ -1,6 +1,7 @@
 "use strict";
 
 const state = { csrf: "", user: null, settings: null, activePanel: "request" };
+let sessionMonitor = null;
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
 
@@ -29,6 +30,8 @@ function toast(message, isError = false) {
 }
 
 function showLogin(message = "") {
+    clearInterval(sessionMonitor);
+    sessionMonitor = null;
     $("#app-view").classList.add("hidden");
     $("#login-view").classList.remove("hidden");
     $("#login-error").textContent = message;
@@ -43,6 +46,24 @@ async function showApp(session) {
     $("#app-view").classList.remove("hidden");
     updateRequestState();
     await Promise.all([loadSettings(), loadSongs("pending"), loadSongs("played")]);
+    startSessionMonitor();
+}
+
+function startSessionMonitor() {
+    clearInterval(sessionMonitor);
+    sessionMonitor = setInterval(async () => {
+        const currentName = state.user?.name;
+        if (!currentName) return;
+        try {
+            const session = await api("/api/auth/session");
+            if (session.role !== "student" || session.name !== currentName) {
+                state.csrf = "";
+                showLogin("This account signed in on another device. You have been signed out. / 该账号已在其他设备登录，你已掉线");
+            }
+        } catch (error) {
+            // 网络暂时不可用时保留当前页面，下次继续检查。
+        }
+    }, 10000);
 }
 
 function updateRequestState() {
@@ -59,9 +80,20 @@ function updateRequestState() {
     $("#message").disabled = !open || submitted;
 }
 
+function applySiteIdentity(settings) {
+    const siteName = settings.siteName?.trim() || "HBIC校园点歌网站";
+    const siteDescription = settings.siteDescription?.trim() || "Share a song and a story with our campus. / 用旋律连接彼此，让心意被整个校园听见。";
+    $$('[data-site-name]').forEach((element) => element.textContent = siteName);
+    $$('[data-site-description]').forEach((element) => element.textContent = siteDescription);
+    document.title = `${siteName} · HBIC Campus Song Request`;
+    $(".brand").setAttribute("aria-label", `${siteName}首页 / HBIC Campus Song Request home`);
+    $('meta[name="description"]').setAttribute("content", siteDescription.replace(/\s+/g, " "));
+}
+
 async function loadSettings() {
     const settings = await api("/api/settings/public");
     state.settings = settings;
+    applySiteIdentity(settings);
     $("#announcement-text").textContent = settings.announcement;
     $("#rules-content").textContent = settings.rules;
     $("#pending-count").textContent = settings.pendingCount;
@@ -281,6 +313,7 @@ $("#rules-dialog").addEventListener("click", (event) => {
     try {
         const settings = await api("/api/settings/public");
         state.settings = settings;
+        applySiteIdentity(settings);
         $("#rules-content").textContent = settings.rules;
         const session = await api("/api/auth/session");
         state.csrf = session.csrfToken;

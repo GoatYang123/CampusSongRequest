@@ -166,9 +166,9 @@ public class AdminController {
     public Map<String, Object> updateSettings(@Valid @RequestBody SettingsRequest body,
                                               HttpSession session) {
         String admin = AuthSupport.requireAdmin(session);
-        settings.update(body.announcement().strip(), body.rules().strip(),
-                body.requestsOpen(), body.votesOpen());
-        logs.add(admin, "更新公告与开关 / Updated settings", "System settings / 系统设置");
+        settings.update(body.siteName().strip(), body.siteDescription().strip(), body.announcement().strip(),
+                body.rules().strip(), body.requestsOpen(), body.votesOpen());
+        logs.add(admin, "更新网站与开放设置 / Updated site settings", "System settings / 系统设置");
         return ApiResponse.ok(settings.get());
     }
 
@@ -217,6 +217,10 @@ public class AdminController {
     }
 
     public record SettingsRequest(
+            @NotBlank(message = "Website name is required / 网站名称不能为空")
+            @Size(max = 120, message = "Website name is limited to 120 characters / 网站名称最多 120 个字符") String siteName,
+            @NotBlank(message = "Website introduction is required / 网站简介不能为空")
+            @Size(max = 2000, message = "Website introduction is limited to 2000 characters / 网站简介最多 2000 个字符") String siteDescription,
             @NotBlank(message = "Announcement is required / 公告不能为空")
             @Size(max = 5000, message = "Announcement is limited to 5000 characters / 公告最多 5000 个字符") String announcement,
             @NotBlank(message = "Rules are required / 规则不能为空")

@@ -32,9 +32,12 @@ public class CsrfFilter extends OncePerRequestFilter {
         String actual = request.getHeader("X-CSRF-Token");
         if (expected == null || actual == null || !MessageDigest.isEqual(
                 expected.getBytes(StandardCharsets.UTF_8), actual.getBytes(StandardCharsets.UTF_8))) {
-            response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+            boolean sessionExpired = expected == null;
+            response.setStatus(sessionExpired ? HttpServletResponse.SC_UNAUTHORIZED : HttpServletResponse.SC_FORBIDDEN);
             response.setContentType("application/json;charset=UTF-8");
-            response.getWriter().write("{\"success\":false,\"message\":\"安全校验失败，请刷新页面后重试\"}");
+            response.getWriter().write(sessionExpired
+                    ? "{\"success\":false,\"message\":\"Your session has expired. Please sign in again. / 登录状态已失效，请重新登录\"}"
+                    : "{\"success\":false,\"message\":\"安全校验失败，请刷新页面后重试\"}");
             return;
         }
         filterChain.doFilter(request, response);

@@ -162,9 +162,12 @@ function renderResult(result) {
         NOT_POSSIBLE: "Target needs a rethink."
     };
     document.querySelector("#target-heading").textContent = headings[result.targetStatus] || "Target forecast";
-    document.querySelector("#required-label").textContent = result.targetStatus === "ON_TRACK"
-        ? "Required average on remaining work / 剩余项目所需加权平均分"
-        : "No achievable remaining average / 无可达成的剩余平均分";
+    const requiredLabels = {
+        ON_TRACK: "Required average on remaining work / 剩余项目所需加权平均分",
+        ALREADY_REACHED: "Target secured / 即使剩余项目得 0 分也能达标",
+        NOT_POSSIBLE: "No achievable remaining average / 无可达成的剩余平均分"
+    };
+    document.querySelector("#required-label").textContent = requiredLabels[result.targetStatus] || "Target forecast";
 }
 
 form.addEventListener("submit", async event => {

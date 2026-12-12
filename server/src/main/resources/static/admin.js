@@ -1,6 +1,7 @@
 "use strict";
 
-const adminState = { csrf: "", panel: "songs", students: [] };
+const adminState = { csrf: "", panel: "songs", students: [], name: null };
+let adminSessionMonitor = null;
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
 
@@ -34,15 +35,37 @@ function handleError(error) {
 }
 
 function showAdminLogin(message = "") {
+    clearInterval(adminSessionMonitor);
+    adminSessionMonitor = null;
+    adminState.name = null;
     $("#admin-app-view").classList.add("hidden");
     $("#admin-login-view").classList.remove("hidden");
     $("#admin-login-error").textContent = message;
 }
 
-async function showAdminApp() {
+async function showAdminApp(session) {
+    adminState.name = session.name;
     $("#admin-login-view").classList.add("hidden");
     $("#admin-app-view").classList.remove("hidden");
     await Promise.all([loadSummary(), loadSongs(), loadSettings(), loadStudents()]);
+    startAdminSessionMonitor();
+}
+
+function startAdminSessionMonitor() {
+    clearInterval(adminSessionMonitor);
+    adminSessionMonitor = setInterval(async () => {
+        const currentName = adminState.name;
+        if (!currentName) return;
+        try {
+            const session = await api("/api/auth/session");
+            if (session.role !== "admin" || session.name !== currentName) {
+                adminState.csrf = "";
+                showAdminLogin("This account signed in on another device. You have been signed out. / 该账号已在其他设备登录，你已掉线");
+            }
+        } catch (error) {
+            // 网络暂时不可用时保留当前页面，下次继续检查。
+        }
+    }, 10000);
 }
 
 async function loadSummary() {
@@ -222,6 +245,10 @@ function renderStudents() {
 async function loadSettings() {
     try {
         const settings = await api("/api/admin/settings");
+        $("#setting-site-name").value = settings.siteName;
+        $("#setting-site-description").value = settings.siteDescription;
+        document.title = `Station Console · ${settings.siteName}`;
+        $(".brand small").textContent = `${settings.siteName} · 广播站后台`;
         $("#setting-announcement").value = settings.announcement;
         $("#setting-rules").value = settings.rules;
         $("#setting-requests-open").checked = settings.requestsOpen;
@@ -270,7 +297,7 @@ $("#admin-login-form").addEventListener("submit", async (event) => {
         });
         adminState.csrf = session.csrfToken;
         $("#admin-login-form").reset();
-        await showAdminApp();
+        await showAdminApp(session);
     } catch (error) {
         $("#admin-login-error").textContent = error.message;
     } finally { button.disabled = false; }
@@ -354,15 +381,19 @@ $("#settings-form").addEventListener("submit", async (event) => {
     button.disabled = true;
     $("#settings-message").textContent = "";
     try {
-        await api("/api/admin/settings", {
+        const settings = await api("/api/admin/settings", {
             method: "PATCH",
             body: JSON.stringify({
+                siteName: $("#setting-site-name").value.trim(),
+                siteDescription: $("#setting-site-description").value.trim(),
                 announcement: $("#setting-announcement").value.trim(),
                 rules: $("#setting-rules").value.trim(),
                 requestsOpen: $("#setting-requests-open").checked,
                 votesOpen: $("#setting-votes-open").checked
             })
         });
+        document.title = `Station Console · ${settings.siteName}`;
+        $(".brand small").textContent = `${settings.siteName} · 广播站后台`;
         $("#settings-message").textContent = "Saved. Changes are live on the student site. / 设置已保存，并立即在学生端生效。";
         toast("Settings saved / 系统设置已保存");
     } catch (error) { handleError(error); } finally { button.disabled = false; }
@@ -372,7 +403,7 @@ $("#settings-form").addEventListener("submit", async (event) => {
     try {
         const session = await api("/api/auth/session");
         adminState.csrf = session.csrfToken;
-        if (session.role === "admin") await showAdminApp();
+        if (session.role === "admin") await showAdminApp(session);
         else showAdminLogin();
     } catch (error) {
         showAdminLogin("Unable to connect. Please refresh and try again. / 暂时无法连接服务器，请稍后刷新");

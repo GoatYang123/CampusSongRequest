@@ -31,9 +31,6 @@
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body { margin: 0; min-height: 100dvh; background: var(--color-background); color: var(--color-text); font-size: 16px; line-height: 1.6; }
-.ambient-background { position: fixed; inset: 0; z-index: 0; display: block; width: 100%; height: 100%; opacity: 0; pointer-events: none; transition: opacity .8s ease-out; }
-.ambient-background.is-ready { opacity: 1; }
-.page-shell, .admin-shell, .site-footer { position: relative; z-index: 1; }
 button, input, textarea, select { font: inherit; }
 button, a { -webkit-tap-highlight-color: transparent; }
 button { cursor: pointer; }
@@ -68,7 +65,7 @@ svg path { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: 
 
 .page-shell { width: min(1120px, calc(100% - 40px)); margin: 0 auto 72px; }
 .login-layout { position: relative; padding-top: 40px; }
-.login-intro { position: relative; min-height: 480px; padding: 58px 24px 36px; overflow: hidden; text-align: center; }
+.login-intro { position: relative; min-height: 480px; padding: 58px 24px 36px; text-align: center; }
 .login-intro > *:not(.record-visual) { position: relative; z-index: 1; }
 .login-intro h1 { margin: 0; font-size: clamp(52px, 7vw, 82px); line-height: 1.04; font-weight: 720; letter-spacing: -.06em; }
 .login-intro h1 span { color: var(--color-accent); }
@@ -184,7 +181,13 @@ input:disabled, textarea:disabled { background: var(--color-background); }
 .empty-state strong { display: block; margin-bottom: 8px; color: var(--color-text); }
 .empty-state span { display: block; font-size: 13px; }
 .empty-icon { width: 42px; height: 42px; margin: 0 auto 16px; color: var(--primitive-subtle); }
-.site-footer { width: min(1120px, calc(100% - 40px)); margin: 0 auto; display: flex; justify-content: space-between; gap: 20px; padding: 26px 0 34px; border-top: 1px solid var(--color-border); color: var(--color-muted); font-size: 11px; }
+.site-footer { width: min(1120px, calc(100% - 40px)); margin: 0 auto; display: flex; flex-direction: column; gap: 8px; padding: 26px 0 34px; border-top: 1px solid var(--color-border); color: var(--color-muted); font-size: 11px; }
+.footer-main, .footer-meta { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.footer-contact { min-height: 44px; display: inline-flex; align-items: center; color: var(--color-text); text-decoration: underline; text-decoration-color: var(--color-border); text-underline-offset: 4px; transition: color .2s ease-out; }
+.footer-contact:hover { color: var(--color-accent); }
+.icp-placeholder { letter-spacing: .02em; }
+[data-site-description] { white-space: pre-line; }
+.settings-hint { margin: -6px 0 8px; }
 .rules-dialog { width: min(620px, calc(100% - 32px)); max-height: 80dvh; padding: 36px; border: 1px solid var(--color-border); border-radius: 26px; background: var(--color-surface); color: var(--color-text); box-shadow: 0 30px 90px oklch(0.24 0.008 260 / .25); }
 .rules-dialog::backdrop { background: oklch(0.24 0.008 260 / .45); backdrop-filter: blur(6px); }
 .dialog-close { position: absolute; right: 16px; top: 14px; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--color-background); color: var(--color-muted); font-size: 26px; }
@@ -311,8 +314,10 @@ input:disabled, textarea:disabled { background: var(--color-background); }
     .song-title-row h3 { font-size: 16px; }
     .song-title-row span { display: block; margin-top: 3px; }
     .vote-button { min-width: 54px; padding: 0 10px; }
-    .site-footer { display: block; text-align: center; line-height: 2; }
-    .site-footer span { display: block; }
+    .site-footer { display: flex; text-align: center; line-height: 2; }
+    .footer-main, .footer-meta { flex-direction: column; gap: 4px; }
+    .footer-contact { justify-content: center; flex-wrap: wrap; }
+    .footer-contact .label-zh { display: inline; }
     .rules-dialog { padding: 30px 22px; }
     .admin-shell { margin-top: 22px; }
     .admin-login { margin-top: 26px; padding: 28px 22px; }
@@ -339,5 +344,14 @@ input:disabled, textarea:disabled { background: var(--color-background); }
 
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
+}
+
+/* Ambient WebGL background: decorative only; content remains above it. */
+.ambient-background { position: fixed; inset: 0; z-index: 0; display: block; width: 100%; height: 100%; opacity: 0; pointer-events: none; transition: opacity .8s ease-out; }
+.ambient-background.is-ready { opacity: 1; }
+.page-shell, .admin-shell, .site-footer { position: relative; z-index: 1; }
+.login-intro { overflow: hidden; }
+
+@media (prefers-reduced-motion: reduce) {
     .ambient-background { transition: none; }
 }

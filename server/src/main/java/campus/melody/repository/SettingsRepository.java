@@ -17,9 +17,11 @@ public class SettingsRepository {
 
     public AppSettings get() {
         return jdbc.queryForObject("""
-                SELECT announcement, rules, requests_open, votes_open, updated_at
+                SELECT site_name, site_description, announcement, rules, requests_open, votes_open, updated_at
                 FROM app_settings WHERE id = 1
                 """, (rs, rowNum) -> new AppSettings(
+                rs.getString("site_name"),
+                rs.getString("site_description"),
                 rs.getString("announcement"),
                 rs.getString("rules"),
                 rs.getBoolean("requests_open"),
@@ -27,11 +29,14 @@ public class SettingsRepository {
                 rs.getTimestamp("updated_at").toInstant()));
     }
 
-    public void update(String announcement, String rules, boolean requestsOpen, boolean votesOpen) {
+    public void update(String siteName, String siteDescription, String announcement, String rules,
+                       boolean requestsOpen, boolean votesOpen) {
         jdbc.update("""
                 UPDATE app_settings
-                SET announcement = ?, rules = ?, requests_open = ?, votes_open = ?, updated_at = ?
+                SET site_name = ?, site_description = ?, announcement = ?, rules = ?,
+                    requests_open = ?, votes_open = ?, updated_at = ?
                 WHERE id = 1
-                """, announcement, rules, requestsOpen, votesOpen, Timestamp.from(Instant.now()));
+                """, siteName, siteDescription, announcement, rules, requestsOpen, votesOpen,
+                Timestamp.from(Instant.now()));
     }
 }

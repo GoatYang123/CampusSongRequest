@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#f5f5f7">
-    <meta name="description" content="Campus Melody station console. 星声校园点歌台广播站管理后台。">
-    <title>Station Console · Campus Melody</title>
+    <meta name="description" content="HBIC Campus Song Request station console. HBIC校园点歌网站广播站管理后台。">
+    <title>Station Console · HBIC校园点歌网站</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="/styles.css">
     <script src="/admin.js" defer></script>
@@ -15,7 +15,7 @@
 <canvas class="ambient-background" aria-hidden="true"></canvas>
 <header class="site-header admin-header">
     <div class="header-inner">
-        <a class="brand" href="/"><svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13M9 8l11-2M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm11-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/></svg><span><strong>Station Console</strong><small>星声 · 广播站后台</small></span></a>
+        <a class="brand" href="/"><svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13M9 8l11-2M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm11-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/></svg><span><strong>Station Console</strong><small>HBIC校园点歌网站 · 广播站后台</small></span></a>
         <a class="text-button" href="/">Student site <span class="nav-zh">返回学生端</span></a>
     </div>
 </header>
@@ -36,7 +36,7 @@
     <section id="admin-app-view" class="hidden">
         <div class="admin-title-row"><div><p class="eyebrow">STATION OVERVIEW</p><h1>Good day, Station.</h1><p class="section-zh">点歌台管理</p><p class="muted">Review every request before it reaches the playlist. / 审核每一份心意，再安排每一次播放。</p></div><button id="admin-logout" class="secondary-button" type="button">Sign out <span class="button-zh">退出登录</span></button></div>
         <section class="stats-row admin-stats"><article><strong id="admin-review-count">0</strong><div><span>Awaiting review</span><small>待审核</small></div></article><article><strong id="admin-pending-count">0</strong><div><span>Up Next</span><small>待播歌曲</small></div></article><article><strong id="admin-played-count">0</strong><div><span>Played</span><small>已播歌曲</small></div></article><article><strong id="admin-student-count">0</strong><div><span>Students</span><small>名单学生</small></div></article></section>
-        <div class="content-tabs admin-tabs" role="tablist" aria-label="Console sections / 后台功能"><button class="tab active" data-admin-panel="songs" type="button">Requests <span class="tab-zh">审核与歌曲</span></button><button class="tab" data-admin-panel="students" type="button">Students <span class="tab-zh">学生管理</span></button><button class="tab" data-admin-panel="settings" type="button">Settings <span class="tab-zh">公告与开关</span></button><button class="tab" data-admin-panel="logs" type="button">Activity <span class="tab-zh">操作日志</span></button></div>
+        <div class="content-tabs admin-tabs" role="tablist" aria-label="Console sections / 后台功能"><button class="tab active" data-admin-panel="songs" type="button">Requests <span class="tab-zh">审核与歌曲</span></button><button class="tab" data-admin-panel="students" type="button">Students <span class="tab-zh">学生管理</span></button><button class="tab" data-admin-panel="settings" type="button">Settings <span class="tab-zh">网站与开放设置</span></button><button class="tab" data-admin-panel="logs" type="button">Activity <span class="tab-zh">操作日志</span></button></div>
 
         <section id="admin-panel-songs" class="admin-panel">
             <div class="list-heading compact"><div><p class="eyebrow">MODERATION & PLAYLIST</p><h2>Song requests</h2><p class="section-zh">歌曲审核与管理</p></div></div>
@@ -58,7 +58,10 @@
 
         <section id="admin-panel-settings" class="admin-panel hidden">
             <form id="settings-form" class="card settings-card stack-form">
-                <div class="section-heading"><div><p class="eyebrow">ANNOUNCEMENT & ACCESS</p><h2>Station settings</h2><p class="section-zh">公告与开放设置</p></div><button class="primary-button" type="submit">Save changes <span class="button-zh">保存设置</span></button></div>
+                <div class="section-heading"><div><p class="eyebrow">SITE IDENTITY & ACCESS</p><h2>Website settings</h2><p class="section-zh">网站与开放设置</p></div><button class="primary-button" type="submit">Save changes <span class="button-zh">保存设置</span></button></div>
+                <label for="setting-site-name">Website name <span class="label-zh">网站名称</span></label><input id="setting-site-name" type="text" maxlength="120" required>
+                <label for="setting-site-description">Website introduction <span class="label-zh">网站简介</span></label><textarea id="setting-site-description" rows="3" maxlength="2000" required></textarea>
+                <p class="field-hint settings-hint">Shown on the student site and in the browser title. / 将显示在学生端品牌区域、简介及浏览器标题中。</p>
                 <label for="setting-announcement">Announcement <span class="label-zh">广播站公告</span></label><textarea id="setting-announcement" rows="4" maxlength="5000" required></textarea>
                 <label for="setting-rules">Guidelines, one per line <span class="label-zh">点歌规则（每行一条）</span></label><textarea id="setting-rules" rows="9" maxlength="10000" required></textarea>
                 <div class="switch-grid"><label class="switch-card"><span><strong>Accept song requests</strong><small>开放学生点歌 · 关闭后服务端将拒绝所有新点歌</small></span><input id="setting-requests-open" type="checkbox" role="switch"></label><label class="switch-card"><span><strong>Enable voting</strong><small>开放歌曲投票 · 关闭后学生无法新增或取消投票</small></span><input id="setting-votes-open" type="checkbox" role="switch"></label></div>

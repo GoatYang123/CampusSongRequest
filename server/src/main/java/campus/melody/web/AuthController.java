@@ -2,6 +2,8 @@ package campus.melody.web;
 
 import campus.melody.service.AdminAuthService;
 import campus.melody.service.HashService;
+import campus.melody.service.LoginSessionService;
+import campus.melody.service.NameNormalizer;
 import campus.melody.service.SongService;
 import campus.melody.service.StudentService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -26,13 +28,15 @@ public class AuthController {
     private final AdminAuthService admins;
     private final SongService songs;
     private final HashService hashes;
+    private final LoginSessionService loginSessions;
 
     public AuthController(StudentService students, AdminAuthService admins,
-                          SongService songs, HashService hashes) {
+                          SongService songs, HashService hashes, LoginSessionService loginSessions) {
         this.students = students;
         this.admins = admins;
         this.songs = songs;
         this.hashes = hashes;
+        this.loginSessions = loginSessions;
     }
 
     @PostMapping("/student/login")
@@ -41,9 +45,12 @@ public class AuthController {
         String name = students.authenticate(body.name())
                 .orElseThrow(() -> new BusinessException(HttpStatus.UNAUTHORIZED, "姓名不在学生名单中，请检查后重试"));
         HttpSession session = replaceSession(request);
-        session.setAttribute(AuthSupport.STUDENT_HASH, hashes.studentHash(name));
+        String studentHash = hashes.studentHash(name);
+        session.setAttribute(AuthSupport.STUDENT_HASH, studentHash);
         session.setAttribute(AuthSupport.STUDENT_NAME, name);
-        return ApiResponse.ok(sessionData(session));
+        Map<String, Object> data = sessionData(session);
+        loginSessions.replace("student:" + studentHash, session);
+        return ApiResponse.ok(data);
     }
 
     @PostMapping("/admin/login")
@@ -53,8 +60,11 @@ public class AuthController {
             throw new BusinessException(HttpStatus.UNAUTHORIZED, "管理员账号或密码错误");
         }
         HttpSession session = replaceSession(request);
-        session.setAttribute(AuthSupport.ADMIN_NAME, body.username().strip());
-        return ApiResponse.ok(sessionData(session));
+        String username = body.username().strip();
+        session.setAttribute(AuthSupport.ADMIN_NAME, username);
+        Map<String, Object> data = sessionData(session);
+        loginSessions.replace("admin:" + NameNormalizer.normalize(username), session);
+        return ApiResponse.ok(data);
     }
 
     @PostMapping("/logout")

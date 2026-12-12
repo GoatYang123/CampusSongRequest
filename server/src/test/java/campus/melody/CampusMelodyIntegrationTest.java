@@ -205,6 +205,16 @@ class CampusMelodyIntegrationTest {
     }
 
     @Test
+    void guestCanCalculateWithoutLoginOrCsrf() throws Exception {
+        mvc.perform(post("/api/gpa/calculate")
+                        .contentType(MediaType.APPLICATION_JSON).content(gpaRequest("ICS3U", 85)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.currentGrade").value(87.0))
+                .andExpect(jsonPath("$.data.requiredRemainingAverage").value(77.0));
+        mvc.perform(get("/api/gpa/courses")).andExpect(status().isUnauthorized());
+    }
+
+    @Test
     void studentCanSaveReloadAndUpdateGradesByCourse() throws Exception {
         Login login = login("张三");
         mvc.perform(put("/api/gpa/course").session(login.session)

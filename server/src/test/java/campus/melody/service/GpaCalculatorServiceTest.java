@@ -70,9 +70,27 @@ class GpaCalculatorServiceTest {
     }
 
     @Test
-    void rejectsWeightTotalOtherThanOneHundred() {
+    void calculatesAndGuidesBeforeWholeCourseIsPlanned() {
+        Result result = calculator.calculate("ICS3U", number("80"), List.of(
+                item("Quiz", Category.QUIZ, "20", "80"),
+                item("Project", Category.PROJECT, "30", null)));
+
+        assertEquals(number("80.00"), result.currentGrade());
+        assertEquals(number("20.00"), result.completedWeight());
+        assertEquals(number("50.00"), result.plannedWeight());
+        assertEquals(number("50.00"), result.unassignedWeight());
+        assertEquals(number("80.00"), result.remainingWeight());
+        assertEquals(number("80.00"), result.requiredRemainingAverage());
+        assertEquals(number("96.00"), result.maximumPossible());
+        assertEquals(TargetStatus.ON_TRACK, result.targetStatus());
+    }
+
+    @Test
+    void rejectsWeightTotalAboveOneHundred() {
         BusinessException error = assertThrows(BusinessException.class, () -> calculator.calculate(
-                "Course", number("80"), List.of(item("Quiz", Category.QUIZ, "99", "80"))));
+                "Course", number("80"), List.of(
+                        item("Quiz", Category.QUIZ, "60", "80"),
+                        item("Project", Category.PROJECT, "50", null))));
         assertEquals(400, error.status().value());
     }
 

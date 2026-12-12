@@ -10,9 +10,7 @@ let csrfToken = "";
 const defaults = [
     { name: "Quiz 1", category: "QUIZ", weight: "10", score: "85" },
     { name: "Assignment 1", category: "ASSIGNMENT", weight: "20", score: "88" },
-    { name: "Project 1", category: "PROJECT", weight: "20", score: "" },
-    { name: "Test 1", category: "TEST", weight: "20", score: "" },
-    { name: "Final Exam", category: "FINAL_EXAM", weight: "30", score: "" }
+    { name: "Project 1", category: "PROJECT", weight: "20", score: "" }
 ];
 
 function addAssessment(data = {}) {
@@ -98,8 +96,8 @@ function collectRequest() {
         total += weight;
         return { name, category, weight, score };
     });
-    if (Math.abs(total - 100) > 0.000001) {
-        throw new Error(`Total weight is ${Number(total.toFixed(2))}%; it must equal 100%. / 当前权重合计 ${Number(total.toFixed(2))}%，必须正好为 100%。`);
+    if (total > 100.000001) {
+        throw new Error(`Total weight is ${Number(total.toFixed(2))}%; it cannot exceed 100%. / 当前权重合计 ${Number(total.toFixed(2))}%，不能超过 100%。`);
     }
     if (!assessments.some(item => item.score !== null)) {
         throw new Error("Enter at least one completed score. / 请至少填写一个已完成分数。");
@@ -114,9 +112,10 @@ function updateWeightStatus() {
         if (input.value && Number.isFinite(value)) total += value;
     });
     total = Number(total.toFixed(2));
-    const valid = Math.abs(total - 100) < 0.000001;
+    const valid = total <= 100.000001;
     const badge = document.querySelector("#weight-status");
-    badge.textContent = `${total}% / 100%`;
+    const unassigned = Math.max(0, Number((100 - total).toFixed(2)));
+    badge.textContent = `${total}% planned · ${unassigned}% unassigned`;
     badge.classList.toggle("valid", valid);
 }
 
@@ -151,6 +150,8 @@ function renderResult(result) {
     document.querySelector("#result-subject").textContent = `${result.subject} · Target ${result.target}%`;
     document.querySelector("#completed-weight").textContent = result.completedWeight;
     document.querySelector("#remaining-weight").textContent = result.remainingWeight;
+    document.querySelector("#planned-weight").textContent = result.plannedWeight;
+    document.querySelector("#unassigned-weight").textContent = result.unassignedWeight;
     document.querySelector("#weight-progress-bar").style.width = `${result.completedWeight}%`;
     document.querySelector("#required-grade").textContent = result.requiredRemainingAverage ?? "—";
     document.querySelector("#maximum-grade").textContent = result.maximumPossible;
@@ -163,7 +164,7 @@ function renderResult(result) {
     };
     document.querySelector("#target-heading").textContent = headings[result.targetStatus] || "Target forecast";
     const requiredLabels = {
-        ON_TRACK: "Required average on remaining work / 剩余项目所需加权平均分",
+        ON_TRACK: "Average needed across all remaining course weight / 全部剩余课程所需加权平均分",
         ALREADY_REACHED: "Target secured / 即使剩余项目得 0 分也能达标",
         NOT_POSSIBLE: "No achievable remaining average / 无可达成的剩余平均分"
     };

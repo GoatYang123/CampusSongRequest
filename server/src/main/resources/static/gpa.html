@@ -34,14 +34,14 @@
             <h1 id="gpa-title">Every mark.<br><span>Every weight.</span></h1>
             <p class="hero-zh">每一项成绩，都有它自己的分量。</p>
         </div>
-        <p>Enter a weight for each quiz, assignment, project, test and final exam. Leave upcoming scores blank.<span>为每个考核项目单独填写权重；未考项目的分数留空，真实 0 分请输入 0。</span></p>
+        <p>Start with the assessments you know. Your current grade uses completed work only, and the forecast guides your next step.<span>先填写已知项目即可。当前成绩只计算已完成部分，目标预测会告诉你后续需要努力达到的水平。</span></p>
     </section>
 
     <div class="gpa-layout">
         <section class="card gpa-form-card" aria-labelledby="planner-title">
             <div class="section-heading">
                 <div><p class="eyebrow">COURSE DETAILS</p><h2 id="planner-title">Assessment planner</h2><p class="section-zh">课程成绩计算</p></div>
-                <span id="weight-status" class="weight-status">0% / 100%</span>
+                <span id="weight-status" class="weight-status">0% planned · 100% unassigned</span>
             </div>
             <form id="gpa-form" novalidate>
                 <div class="form-two-columns gpa-course-fields">
@@ -54,7 +54,7 @@
 
                 <div class="assessment-actions">
                     <button id="add-assessment" class="secondary-button" type="button">+ Add assessment <span class="button-zh">添加项目</span></button>
-                    <p>All weights must total exactly 100%.<br><span>所有项目权重合计必须正好为 100%。</span></p>
+                    <p>Enter only the assessments you know. Total weight cannot exceed 100%.<br><span>只填写已知的考核项目即可，权重合计不能超过 100%，其余可稍后补充。</span></p>
                 </div>
                 <p id="gpa-error" class="form-error" role="alert"></p>
                 <button id="calculate-button" class="primary-button full-width" type="submit"><span>Calculate my grade <span class="button-zh">计算当前成绩</span></span><span aria-hidden="true">→</span></button>
@@ -77,11 +77,13 @@
                 <p id="required-label">Required average on remaining work</p>
                 <dl class="result-details">
                     <div><dt>Maximum possible final</dt><dd><span id="maximum-grade">—</span>%</dd></div>
+                    <div><dt>Planned assessment weight</dt><dd><span id="planned-weight">—</span>%</dd></div>
+                    <div><dt>Weight not yet planned</dt><dd><span id="unassigned-weight">—</span>%</dd></div>
                     <div><dt>Completed assessments</dt><dd id="completed-count">—</dd></div>
                     <div><dt>Calculation basis</dt><dd>Completed weight only</dd></div>
                 </dl>
             </section>
-            <p class="gpa-note">Current grade is normalized across completed work. Upcoming items are not treated as zero. Results are calculated on the server and are not stored.<br>当前成绩按已完成项目的权重归一化，未考项目不会按 0 分计算；服务器不会保存你的成绩。</p>
+            <p class="gpa-note">Current grade is normalized across completed work. Upcoming items are not treated as zero. Results are calculated on the server and are not stored.<br>当前成绩按已完成项目的权重归一化，未考及尚未填写的权重均不会按 0 分计算；目标预测覆盖全部剩余课程，服务器不会保存你的成绩。</p>
         </aside>
     </div>
 </main>

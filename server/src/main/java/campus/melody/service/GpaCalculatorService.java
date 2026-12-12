@@ -22,7 +22,7 @@ public class GpaCalculatorService {
         if (cleanSubject.isEmpty() || cleanSubject.length() > 80) {
             throw invalid("课程名称不能为空，且不能超过 80 个字符 / Enter a subject name (max. 80 characters)");
         }
-        validateNumber(target, "目标分数 / Target", true, 0);
+        validateNumber(target, "目标分数 / Target", true, 2);
         if (assessments == null || assessments.isEmpty() || assessments.size() > 100) {
             throw invalid("请填写 1–100 个考核项目 / Add between 1 and 100 assessments");
         }
@@ -70,15 +70,16 @@ public class GpaCalculatorService {
             cleanItems.add(new Assessment(name, item.category(), item.weight(), item.score()));
         }
 
-        if (totalWeight.compareTo(ONE_HUNDRED) != 0) {
-            throw invalid("所有项目权重合计必须为 100%，当前为 " + totalWeight.stripTrailingZeros().toPlainString()
-                    + "% / Total weight must equal 100%");
+        if (totalWeight.compareTo(ONE_HUNDRED) > 0) {
+            throw invalid("所有项目权重合计不能超过 100%，当前为 " + totalWeight.stripTrailingZeros().toPlainString()
+                    + "% / Total weight cannot exceed 100%");
         }
         if (completedCount == 0) {
             throw invalid("请至少为一个项目填写已完成分数；未考项目请留空 / Enter at least one completed score");
         }
 
         BigDecimal remainingWeight = ONE_HUNDRED.subtract(completedWeight);
+        BigDecimal unassignedWeight = ONE_HUNDRED.subtract(totalWeight);
         BigDecimal currentGrade = earnedPoints.divide(completedWeight, MATH_CONTEXT);
         BigDecimal maximumPossible = earnedPoints.add(remainingWeight.multiply(ONE_HUNDRED))
                 .divide(ONE_HUNDRED, MATH_CONTEXT);
@@ -103,13 +104,16 @@ public class GpaCalculatorService {
                 targetMessage = "即使剩余项目全部得 100 分，也无法达到该目标。 / Target is not mathematically reachable.";
             } else {
                 targetStatus = TargetStatus.ON_TRACK;
-                targetMessage = "剩余项目需要达到的加权平均分。 / Required weighted average on remaining work.";
+                targetMessage = unassignedWeight.compareTo(ZERO) > 0
+                        ? "剩余 " + remainingWeight.stripTrailingZeros().toPlainString() + "% 课程权重中，包含尚未填写的 "
+                                + unassignedWeight.stripTrailingZeros().toPlainString() + "%；可继续添加项目并持续核对目标。 / Includes unplanned weight; add future assessments as you learn them."
+                        : "剩余项目需要达到的加权平均分。 / Required weighted average on remaining work.";
             }
         }
 
         return new Result(cleanSubject, round(target), round(currentGrade), level(currentGrade),
-                round(completedWeight), round(remainingWeight), round(maximumPossible),
-                required == null ? null : round(required), targetStatus, targetMessage,
+                round(completedWeight), round(totalWeight), round(unassignedWeight), round(remainingWeight),
+                round(maximumPossible), required == null ? null : round(required), targetStatus, targetMessage,
                 completedCount, cleanItems.size());
     }
 
@@ -155,8 +159,8 @@ public class GpaCalculatorService {
     }
 
     public record Result(String subject, BigDecimal target, BigDecimal currentGrade, String level,
-                         BigDecimal completedWeight, BigDecimal remainingWeight,
-                         BigDecimal maximumPossible, BigDecimal requiredRemainingAverage,
+                         BigDecimal completedWeight, BigDecimal plannedWeight, BigDecimal unassignedWeight,
+                         BigDecimal remainingWeight, BigDecimal maximumPossible, BigDecimal requiredRemainingAverage,
                          TargetStatus targetStatus, String targetMessage,
                          int completedCount, int assessmentCount) {
     }

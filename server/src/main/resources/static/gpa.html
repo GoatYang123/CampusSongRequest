@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f5f5f7">
+    <meta name="description" content="OSSD GPA Calculator — enter an individual weight for every quiz, assignment, project, test and final exam.">
+    <title>GPA Calculator · Campus Melody</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/gpa.css">
+    <script src="/gpa.js" defer></script>
+    <script src="/background.js" defer></script>
+</head>
+<body class="student-page gpa-page">
+<canvas class="ambient-background" aria-hidden="true"></canvas>
+<header class="site-header">
+    <div class="header-inner">
+        <a class="brand" href="/" aria-label="Campus Melody home / 星声校园点歌台首页">
+            <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13M9 8l11-2M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm11-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/></svg>
+            <span><strong>Campus Melody</strong></span>
+        </a>
+        <nav class="header-actions" aria-label="Quick navigation / 快捷导航">
+            <span class="text-button gpa-current">GPA <span class="nav-zh">成绩计算器</span></span>
+            <a class="text-button" href="/">Song request <span class="nav-zh">返回点歌台</span></a>
+        </nav>
+    </div>
+</header>
+
+<main class="page-shell gpa-shell">
+    <section class="gpa-hero" aria-labelledby="gpa-title">
+        <div>
+            <p class="eyebrow">OSSD GRADE PLANNER</p>
+            <h1 id="gpa-title">Every mark.<br><span>Every weight.</span></h1>
+            <p class="hero-zh">每一项成绩，都有它自己的分量。</p>
+        </div>
+        <p>Enter a weight for each quiz, assignment, project, test and final exam. Leave upcoming scores blank.<span>为每个考核项目单独填写权重；未考项目的分数留空，真实 0 分请输入 0。</span></p>
+    </section>
+
+    <div class="gpa-layout">
+        <section class="card gpa-form-card" aria-labelledby="planner-title">
+            <div class="section-heading">
+                <div><p class="eyebrow">COURSE DETAILS</p><h2 id="planner-title">Assessment planner</h2><p class="section-zh">课程成绩计算</p></div>
+                <span id="weight-status" class="weight-status">0% / 100%</span>
+            </div>
+            <form id="gpa-form" novalidate>
+                <div class="form-two-columns gpa-course-fields">
+                    <div><label for="subject">Subject <span class="label-zh">课程名称</span></label><input id="subject" maxlength="80" value="ICS3U" autocomplete="off" required></div>
+                    <div><label for="target">Target grade <span class="label-zh">目标成绩（%）</span></label><input id="target" type="number" min="0" max="100" step="0.01" value="80" required></div>
+                </div>
+
+                <div class="assessment-head" aria-hidden="true"><span>Item / 项目</span><span>Category / 类别</span><span>Weight % / 权重</span><span>Score % / 分数</span><span></span></div>
+                <div id="assessment-list" class="assessment-list"></div>
+
+                <div class="assessment-actions">
+                    <button id="add-assessment" class="secondary-button" type="button">+ Add assessment <span class="button-zh">添加项目</span></button>
+                    <p>All weights must total exactly 100%.<br><span>所有项目权重合计必须正好为 100%。</span></p>
+                </div>
+                <p id="gpa-error" class="form-error" role="alert"></p>
+                <button id="calculate-button" class="primary-button full-width" type="submit"><span>Calculate my grade <span class="button-zh">计算当前成绩</span></span><span aria-hidden="true">→</span></button>
+            </form>
+        </section>
+
+        <aside class="gpa-results" aria-live="polite">
+            <section class="gpa-result-main">
+                <p class="eyebrow">CURRENT WEIGHTED GRADE</p>
+                <div class="grade-line"><strong id="current-grade">—</strong><span>%</span><b id="grade-level">Level —</b></div>
+                <p id="result-subject">Complete the planner to see your result.</p>
+                <div class="weight-progress" aria-label="Completed course weight"><span id="weight-progress-bar"></span></div>
+                <div class="result-weight"><span><b id="completed-weight">—</b>% completed</span><span><b id="remaining-weight">—</b>% upcoming</span></div>
+            </section>
+            <section class="card target-card">
+                <p class="eyebrow">TARGET FORECAST</p>
+                <h2 id="target-heading">Plan your next step.</h2>
+                <p id="target-message" class="section-zh">输入成绩后，这里会显示目标预测。</p>
+                <div class="required-grade"><strong id="required-grade">—</strong><span>%</span></div>
+                <p id="required-label">Required average on remaining work</p>
+                <dl class="result-details">
+                    <div><dt>Maximum possible final</dt><dd><span id="maximum-grade">—</span>%</dd></div>
+                    <div><dt>Completed assessments</dt><dd id="completed-count">—</dd></div>
+                    <div><dt>Calculation basis</dt><dd>Completed weight only</dd></div>
+                </dl>
+            </section>
+            <p class="gpa-note">Current grade is normalized across completed work. Upcoming items are not treated as zero. Results are calculated on the server and are not stored.<br>当前成绩按已完成项目的权重归一化，未考项目不会按 0 分计算；服务器不会保存你的成绩。</p>
+        </aside>
+    </div>
+</main>
+<footer class="site-footer"><span>Campus Melody · OSSD Grade Planner</span><span>Every mark. Every weight. · 清晰掌握每一项成绩</span></footer>
+</body>
+</html>

@@ -30,11 +30,7 @@ public class GpaGradeService {
     }
 
     public Optional<LoadedCourse> loadCourse(String studentHash, String subject) {
-        String cleanSubject = subject == null ? "" : subject.strip();
-        if (cleanSubject.isEmpty() || cleanSubject.length() > 80) {
-            throw new BusinessException(HttpStatus.BAD_REQUEST,
-                    "课程名称不能为空，且不能超过 80 个字符 / Enter a subject name (max. 80 characters)");
-        }
+        String cleanSubject = requireSubject(subject);
         return grades.findCourse(studentHash, subjectKey(cleanSubject)).map(course -> new LoadedCourse(
                 course.subject(), course.target(), course.assessments(), course.updatedAt(),
                 calculator.calculate(course.subject(), course.target(), course.assessments())));
@@ -50,6 +46,23 @@ public class GpaGradeService {
         grades.replaceCourse(studentHash, subjectKey(calculation.subject()), calculation.subject(),
                 target, cleanItems, savedAt);
         return new SaveResult(savedAt, calculation);
+    }
+
+    @Transactional
+    public void deleteCourse(String studentHash, String subject) {
+        String subjectKey = subjectKey(requireSubject(subject));
+        if (grades.deleteCourse(studentHash, subjectKey) == 0) {
+            throw new BusinessException(HttpStatus.NOT_FOUND, "未找到这门已保存课程 / Saved course not found");
+        }
+    }
+
+    private static String requireSubject(String subject) {
+        String cleanSubject = subject == null ? "" : subject.strip();
+        if (cleanSubject.isEmpty() || cleanSubject.length() > 80) {
+            throw new BusinessException(HttpStatus.BAD_REQUEST,
+                    "课程名称不能为空，且不能超过 80 个字符 / Enter a subject name (max. 80 characters)");
+        }
+        return cleanSubject;
     }
 
     private static String subjectKey(String subject) {

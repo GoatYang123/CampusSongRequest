@@ -49,7 +49,13 @@
         </form>
         <div id="gpa-student-panel" class="gpa-student-panel hidden">
             <div class="gpa-signed-in"><small>Signed in / 当前学生</small><strong id="gpa-student-name"></strong></div>
-            <div class="gpa-course-picker"><label for="saved-courses">Saved courses / 已保存课程</label><select id="saved-courses"><option value="">+ New course / 新建课程</option></select></div>
+            <div class="gpa-course-picker">
+                <label for="saved-courses">Saved courses / 已保存课程</label>
+                <div class="gpa-course-picker-row">
+                    <select id="saved-courses"><option value="">+ New course / 新建课程</option></select>
+                    <button id="delete-course-button" class="delete-course-button" type="button" disabled>Delete <span class="button-zh">删除</span></button>
+                </div>
+            </div>
             <button id="gpa-logout-button" class="text-button" type="button">Sign out / 退出</button>
         </div>
         <p id="gpa-account-error" class="form-error" role="alert"></p>

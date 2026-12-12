@@ -8,6 +8,7 @@ import jakarta.servlet.http.HttpSession;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -60,6 +61,13 @@ public class GpaController {
         }
         return ApiResponse.ok(grades.saveCourse(
                 student.hash(), request.subject(), request.target(), request.assessments()));
+    }
+
+    @DeleteMapping("/course")
+    public Map<String, Object> delete(@RequestParam String subject, HttpSession session) {
+        StudentIdentity student = AuthSupport.requireStudent(session);
+        grades.deleteCourse(student.hash(), subject);
+        return ApiResponse.ok(Map.of("deleted", true));
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)

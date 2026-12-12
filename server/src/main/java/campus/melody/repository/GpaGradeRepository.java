@@ -73,6 +73,11 @@ public class GpaGradeRepository {
         });
     }
 
+    public int deleteCourse(String studentHash, String subjectKey) {
+        return jdbc.update("DELETE FROM gpa_courses WHERE student_hash = ? AND subject_key = ?",
+                studentHash, subjectKey);
+    }
+
     public record CourseSummary(String subject, Instant updatedAt) {
     }
 

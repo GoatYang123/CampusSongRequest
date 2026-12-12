@@ -9,6 +9,7 @@ const saveButton = document.querySelector("#save-grades-button");
 const subjectInput = document.querySelector("#subject");
 const targetInput = document.querySelector("#target");
 const savedCourses = document.querySelector("#saved-courses");
+const deleteCourseButton = document.querySelector("#delete-course-button");
 const accountError = document.querySelector("#gpa-account-error");
 const saveStatus = document.querySelector("#save-status");
 let csrfToken = "";
@@ -157,6 +158,10 @@ function markDirty() {
         : "Sign in to save this course on the server. / 登录后可保存这门课程。";
 }
 
+function updateDeleteButton() {
+    deleteCourseButton.disabled = !studentName || !savedCourses.value;
+}
+
 function updateAccount() {
     const signedIn = Boolean(studentName);
     document.querySelector("#gpa-login-form").classList.toggle("hidden", signedIn);
@@ -167,6 +172,7 @@ function updateAccount() {
         savedCourses.replaceChildren(new Option("+ New course / 新建课程", ""));
         saveStatus.textContent = "Sign in to save this course on the server. / 登录后可保存这门课程。";
     }
+    updateDeleteButton();
 }
 
 function applySession(session) {
@@ -239,6 +245,7 @@ async function refreshCourseList() {
     courses.forEach(course => savedCourses.add(new Option(course.subject, course.subject)));
     const matching = courses.find(course => course.subject.toLocaleLowerCase() === currentSubject);
     savedCourses.value = matching ? matching.subject : "";
+    updateDeleteButton();
     return courses;
 }
 
@@ -264,6 +271,7 @@ async function loadCourse(subject) {
         if (error.status === 401) applySession({ role: "guest", csrfToken: "" });
     } finally {
         saveButton.disabled = !studentName;
+        updateDeleteButton();
     }
 }
 
@@ -279,6 +287,8 @@ async function restoreSavedCourse() {
 }
 
 function startNewCourse() {
+    savedCourses.value = "";
+    updateDeleteButton();
     subjectInput.value = "";
     targetInput.value = "80";
     list.replaceChildren();
@@ -345,6 +355,37 @@ saveButton.addEventListener("click", async () => {
     } finally {
         saveButton.disabled = !studentName;
         calculateButton.disabled = false;
+    }
+});
+
+deleteCourseButton.addEventListener("click", async () => {
+    accountError.textContent = "";
+    errorBox.textContent = "";
+    const subject = savedCourses.value;
+    if (!studentName || !subject) return;
+    const confirmed = window.confirm(
+        `Delete the saved course “${subject}”? This cannot be undone.\n确定删除已保存课程“${subject}”吗？此操作无法撤销。`);
+    if (!confirmed) return;
+    deleteCourseButton.disabled = true;
+    saveButton.disabled = true;
+    savedCourses.disabled = true;
+    saveStatus.textContent = "Deleting… / 正在删除…";
+    try {
+        await api(`/api/gpa/course?subject=${encodeURIComponent(subject)}`, { method: "DELETE" });
+        await refreshCourseList();
+        startNewCourse();
+        saveStatus.textContent = `Deleted ${subject} / 已删除课程 ${subject}`;
+    } catch (error) {
+        saveStatus.textContent = "Not deleted / 尚未删除";
+        accountError.textContent = error.message;
+        if (error.status === 401) {
+            applySession({ role: "guest", csrfToken: "" });
+            accountError.textContent = "Your session has expired. Please sign in again. / 登录已过期，请重新登录。";
+        }
+    } finally {
+        savedCourses.disabled = false;
+        saveButton.disabled = !studentName;
+        updateDeleteButton();
     }
 });
 

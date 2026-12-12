@@ -28,6 +28,7 @@ import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
@@ -276,11 +277,45 @@ class CampusMelodyIntegrationTest {
     }
 
     @Test
+    void studentCanDeleteOnlyTheirOwnSelectedCourse() throws Exception {
+        Login first = login("张三");
+        Login second = login("李四");
+        saveCourse(first, "ICS3U", 85);
+        saveCourse(first, "ENG4U", 90);
+        saveCourse(second, "ICS3U", 95);
+
+        mvc.perform(delete("/api/gpa/course").param("subject", "ics3u").session(first.session)
+                        .header("X-CSRF-Token", first.csrf))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.deleted").value(true));
+        mvc.perform(get("/api/gpa/course").param("subject", "ICS3U").session(first.session))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data").isEmpty());
+        mvc.perform(get("/api/gpa/courses").session(first.session))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.length()").value(1))
+                .andExpect(jsonPath("$.data[0].subject").value("ENG4U"));
+        mvc.perform(get("/api/gpa/course").param("subject", "ICS3U").session(second.session))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.assessments[0].score").value(95.0));
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM gpa_courses", Long.class)).isEqualTo(2);
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM gpa_assessments", Long.class)).isEqualTo(6);
+
+        mvc.perform(delete("/api/gpa/course").param("subject", "ICS3U").session(first.session)
+                        .header("X-CSRF-Token", first.csrf))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
     void gradeStorageRequiresStudentLoginAndCsrf() throws Exception {
         mvc.perform(get("/api/gpa/courses")).andExpect(status().isUnauthorized());
+        mvc.perform(delete("/api/gpa/course").param("subject", "ICS3U"))
+                .andExpect(status().isUnauthorized());
         Login login = login("张三");
         mvc.perform(put("/api/gpa/course").session(login.session)
                         .contentType(MediaType.APPLICATION_JSON).content(gpaRequest("ICS3U", 85)))
+                .andExpect(status().isForbidden());
+        mvc.perform(delete("/api/gpa/course").param("subject", "ICS3U").session(login.session))
                 .andExpect(status().isForbidden());
     }
 
@@ -368,8 +403,7 @@ class CampusMelodyIntegrationTest {
         mvc.perform(post("/api/songs").session(login.session)
                         .header("X-CSRF-Token", login.csrf)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(java.util.Map.of(
-                                "songName", song, "artist", artist, "message", "重复提交"))))
+                        .content(objectMapper.writeValueAsString(java.util.Map.of("message", "重复提交"))))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.message").value("你已经提交过歌曲，每位学生仅可点歌一次"));
     }

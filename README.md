@@ -1,5 +1,6 @@
 # 校园点歌系统（Java 版） | Campus Song Request (Java)
 
+##完整功能更新已转移至https://github.com/GoatYang123/CampusServices
 一个支持学生点歌、管理员审核、投票与播放记录的校园点歌系统。<br>
 A campus song request system with student submissions, administrator review, voting, and playback history.
 
